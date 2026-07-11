@@ -1006,3 +1006,13 @@ function downloadBlob(blob, filename) {
   link.remove();
   URL.revokeObjectURL(url);
 }
+
+// Registro del service worker: habilita apertura offline e instalación como
+// app en Android. Requiere HTTPS (o localhost) — no funciona sobre file://.
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+      console.error("No se pudo registrar el service worker", error);
+    });
+  });
+}
