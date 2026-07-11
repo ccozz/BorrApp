@@ -382,7 +382,7 @@ function syncModeUi() {
   });
 
   els.tripAmountLabel.textContent = currentMode === "uber" ? "Neto" : "Bruto";
-  els.commissionWrap.style.display = currentMode === "uber" ? "none" : "grid";
+  els.commissionWrap.classList.toggle("is-hidden", currentMode === "uber");
   els.tripCommissionRate.required = currentMode === "remis";
   els.amountWrap.querySelector("input").placeholder = currentMode === "uber" ? "0 neto" : "0 bruto";
 }
@@ -630,7 +630,7 @@ els.dayForm.addEventListener("submit", (event) => {
 
 function syncExpenseTypeUi() {
   const isOther = els.expenseType.value === "otros";
-  els.expenseOtherWrap.style.display = isOther ? "block" : "none";
+  els.expenseOtherWrap.classList.toggle("is-hidden", !isOther);
   els.expenseDescription.required = isOther;
 }
 

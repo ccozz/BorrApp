@@ -91,7 +91,7 @@
               </label>
             </div>
 
-            <div id="expenseOtherWrap" style="display: none;">
+            <div id="expenseOtherWrap" class="is-hidden">
               <label class="control">
                 <span>Descripción</span>
                 <input id="expenseDescription" type="text" maxlength="60" placeholder="Ej: lavado, repuestos" autocomplete="off" />
@@ -119,6 +119,10 @@
           </div>
 
           <div class="stats">
+            <div class="stat wide">
+              <span>Día</span>
+              <strong id="selectedDayLabel">Fecha seleccionada</strong>
+            </div>
             <div class="stat wide">
               <span>Ganancia</span>
               <strong id="selectedDayProfit">$0</strong>

@@ -186,6 +186,10 @@ h1 {
   gap: 6px;
 }
 
+.is-hidden {
+  display: none;
+}
+
 .control span {
   color: var(--muted);
   font-size: 0.74rem;
