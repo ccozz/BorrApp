@@ -232,43 +232,60 @@
             <div class="metric highlight"><span>Ganancia</span><strong id="totalProfit">$0</strong></div>
           </div>
 
-          <div class="panel-group">
-            <div class="subcard">
-              <h3>Resumen diario</h3>
-              <div class="table-wrap">
-                <table class="table compact-table">
-                  <thead>
-                    <tr>
-                      <th>Día</th>
-                      <th>Viajes</th>
-                      <th>Ganancia</th>
-                    </tr>
-                  </thead>
-                  <tbody id="daily-summary"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="subcard">
-              <h3>Detalle del día</h3>
-              <div class="table-wrap">
-                <table class="table compact-table">
-                  <thead>
-                    <tr>
-                      <th>Fecha</th>
-                      <th>Viajes</th>
-                      <th>Remis bruto</th>
-                      <th>Uber</th>
-                      <th>Gastos</th>
-                      <th>Gas</th>
-                      <th>Ganancia</th>
-                    </tr>
-                  </thead>
-                  <tbody id="records-body"></tbody>
-                </table>
-              </div>
+          <div class="subcard">
+            <h3>Detalle del día</h3>
+            <div class="mt-3 overflow-x-auto rounded-[14px] border border-[var(--line)]">
+              <table class="w-full min-w-[760px] border-collapse text-sm">
+                <thead class="bg-[var(--panel)] text-[var(--muted)]">
+                  <tr>
+                    <th scope="col" class="px-3 py-2 text-left font-medium">Fecha</th>
+                    <th scope="col" class="px-3 py-2 text-left font-medium">Viajes</th>
+                    <th scope="col" class="px-3 py-2 text-left font-medium">Remis bruto</th>
+                    <th scope="col" class="px-3 py-2 text-left font-medium">Uber</th>
+                    <th scope="col" class="px-3 py-2 text-left font-medium">Gastos</th>
+                    <th scope="col" class="px-3 py-2 text-left font-medium">Gas</th>
+                    <th scope="col" class="px-3 py-2 text-left font-medium">Ganancia</th>
+                    <th scope="col" class="w-12 px-3 py-2"><span class="sr-only">Ver detalle</span></th>
+                  </tr>
+                </thead>
+                <tbody id="records-body"></tbody>
+              </table>
             </div>
           </div>
+
+          <dialog id="day-summary-dialog" class="w-[min(32rem,calc(100%-2rem))] rounded-[20px] border border-[var(--panel-border)] bg-[var(--panel)] p-4 text-[var(--text)] shadow-2xl backdrop:bg-black/60">
+            <div class="mb-3">
+              <h3 class="text-base font-bold">Detalle del día</h3>
+              <p id="day-summary-dialog-title" class="mt-1 text-sm text-[var(--muted)]">Fecha seleccionada</p>
+            </div>
+            <div class="overflow-x-auto rounded-[14px] border border-[var(--line)]">
+              <table class="w-full min-w-[280px] border-collapse text-sm">
+                <tbody>
+                  <tr class="border-b border-[var(--line)]">
+                    <th scope="row" class="px-3 py-2 text-left font-medium text-[var(--muted)]">Remis neto</th>
+                    <td id="summaryBreakdownRemis" class="px-3 py-2 text-right">$0</td>
+                  </tr>
+                  <tr class="border-b border-[var(--line)]">
+                    <th scope="row" class="px-3 py-2 text-left font-medium text-[var(--muted)]">Uber neto</th>
+                    <td id="summaryBreakdownUber" class="px-3 py-2 text-right">$0</td>
+                  </tr>
+                  <tr class="border-b border-[var(--line)]">
+                    <th scope="row" class="px-3 py-2 text-left font-medium text-[var(--muted)]">Gastos</th>
+                    <td id="summaryBreakdownExpenses" class="px-3 py-2 text-right">$0</td>
+                  </tr>
+                  <tr class="border-b border-[var(--line)]">
+                    <th scope="row" class="px-3 py-2 text-left font-medium text-[var(--muted)]">Gas / Nafta</th>
+                    <td id="summaryBreakdownFuel" class="px-3 py-2 text-right">$0</td>
+                  </tr>
+                  <tr class="bg-amber-500/15 text-[var(--accent)]">
+                    <th scope="row" class="px-3 py-3 text-left font-bold">Ganancia</th>
+                    <td id="summaryBreakdownProfit" class="px-3 py-3 text-right font-bold">$0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <button type="button" class="ghost full mt-3" id="close-day-summary-dialog">Cerrar</button>
+          </dialog>
         </article>
       </section>
 

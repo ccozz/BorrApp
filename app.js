@@ -35,7 +35,14 @@ const els = {
   selectedDate: document.getElementById("selectedDate"),
   tripsBody: document.getElementById("trips-body"),
   recordsBody: document.getElementById("records-body"),
-  dailySummary: document.getElementById("daily-summary"),
+  daySummaryDialog: document.getElementById("day-summary-dialog"),
+  daySummaryDialogTitle: document.getElementById("day-summary-dialog-title"),
+  summaryBreakdownRemis: document.getElementById("summaryBreakdownRemis"),
+  summaryBreakdownUber: document.getElementById("summaryBreakdownUber"),
+  summaryBreakdownExpenses: document.getElementById("summaryBreakdownExpenses"),
+  summaryBreakdownFuel: document.getElementById("summaryBreakdownFuel"),
+  summaryBreakdownProfit: document.getElementById("summaryBreakdownProfit"),
+  closeDaySummaryDialogBtn: document.getElementById("close-day-summary-dialog"),
   tripMode: document.getElementById("tripMode"),
   tripDate: document.getElementById("tripDate"),
   tripCommissionRate: document.getElementById("tripCommissionRate"),
@@ -563,31 +570,25 @@ function renderMonthSummary() {
   els.totalExpenses.textContent = formatMoney(totalsMonth.expenses);
   els.totalProfit.textContent = formatMoney(totalsMonth.profit);
 
-  els.dailySummary.innerHTML = "";
   els.recordsBody.innerHTML = "";
 
   days.forEach((day) => {
-    const summaryRow = document.createElement("tr");
-    summaryRow.innerHTML = `
-      <td data-label="Día">${formatDate(day.date)}</td>
-      <td data-label="Viajes">${day.entries.length}</td>
-      <td data-label="Ganancia" class="${day.profit < 0 ? "negative" : "positive"}">${formatMoney(day.profit)}</td>
-    `;
-    els.dailySummary.appendChild(summaryRow);
-
     const tableRow = document.createElement("tr");
     tableRow.innerHTML = `
-      <td data-label="Fecha">${formatDate(day.date)}</td>
-      <td data-label="Viajes">${day.entries.length}</td>
-      <td data-label="Remis bruto">${formatMoney(day.remisGross)}</td>
-      <td data-label="Uber">${formatMoney(day.uberNet)}</td>
-      <td data-label="Gastos">${formatMoney(day.expenses)}</td>
-      <td data-label="Gas">${formatMoney(day.fuel)}</td>
-      <td data-label="Ganancia" class="${day.profit < 0 ? "negative" : "positive"}">${formatMoney(day.profit)}</td>
-      <td>
-        <div class="row-actions">
-          <button class="edit" data-action="select-day" data-date="${day.date}">Ver día</button>
-        </div>
+      <td class="px-3 py-2">${formatDate(day.date)}</td>
+      <td class="px-3 py-2">${day.entries.length}</td>
+      <td class="px-3 py-2">${formatMoney(day.remisGross)}</td>
+      <td class="px-3 py-2">${formatMoney(day.uberNet)}</td>
+      <td class="px-3 py-2">${formatMoney(day.expenses)}</td>
+      <td class="px-3 py-2">${formatMoney(day.fuel)}</td>
+      <td class="px-3 py-2 ${day.profit < 0 ? "negative" : "positive"}">${formatMoney(day.profit)}</td>
+      <td class="px-3 py-2 text-right">
+        <button type="button" class="ghost inline-flex min-h-0 items-center justify-center p-2" data-action="show-day-summary" data-date="${day.date}" aria-label="Ver detalle del ${formatDate(day.date)}">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
       </td>
     `;
     els.recordsBody.appendChild(tableRow);
@@ -747,13 +748,20 @@ els.recordsBody.addEventListener("click", (event) => {
   if (!button) return;
 
   const { action, date } = button.dataset;
-  if (action === "select-day") {
-    selectedDateValue = date;
-    els.selectedDate.value = date;
-    els.tripDate.value = date;
-    syncDayForm(date);
-    renderAll();
+  if (action === "show-day-summary") {
+    const day = getDailySummary(date);
+    els.daySummaryDialogTitle.textContent = formatDate(day.date);
+    els.summaryBreakdownRemis.textContent = formatMoney(day.remisNet);
+    els.summaryBreakdownUber.textContent = formatMoney(day.uberNet);
+    els.summaryBreakdownExpenses.textContent = formatMoney(day.expenses);
+    els.summaryBreakdownFuel.textContent = formatMoney(day.fuel);
+    els.summaryBreakdownProfit.textContent = formatMoney(day.profit);
+    els.daySummaryDialog.showModal();
   }
+});
+
+els.closeDaySummaryDialogBtn.addEventListener("click", () => {
+  els.daySummaryDialog.close();
 });
 
 els.importFile.addEventListener("change", async () => {
@@ -867,6 +875,7 @@ function importWorkbook(workbook) {
 
       const imported = parseLegacyRow(year, row);
       if (!imported) return;
+      if (imported.gross === 0 && imported.uber === 0 && imported.expenses === 0 && imported.fuel === 0) return;
 
       entries.push(
         normalizeEntry({
