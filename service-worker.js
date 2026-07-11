@@ -6,7 +6,7 @@
 // IMPORTANTE: subí esta versión cada vez que cambies index.html/styles.css/app.js
 // y hagas un deploy. Si no la subís, los usuarios van a seguir viendo la versión
 // vieja cacheada aunque el archivo en el servidor haya cambiado.
-const CACHE_VERSION = "borrapp-shell-v2";
+const CACHE_VERSION = "borrapp-shell-v3";
 
 const APP_SHELL = [
   "./",

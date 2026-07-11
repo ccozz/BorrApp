@@ -22,7 +22,13 @@ const els = {
   preview: document.getElementById("tripPreview"),
   selectedDayLabel: document.getElementById("selectedDayLabel"),
   selectedDayProfit: document.getElementById("selectedDayProfit"),
-  selectedDayBreakdown: document.getElementById("selectedDayBreakdown"),
+  breakdownRemis: document.getElementById("breakdownRemis"),
+  breakdownUber: document.getElementById("breakdownUber"),
+  breakdownExpenses: document.getElementById("breakdownExpenses"),
+  breakdownFuel: document.getElementById("breakdownFuel"),
+  dayExpensesDialog: document.getElementById("day-expenses-dialog"),
+  editDayExpensesBtn: document.getElementById("edit-day-expenses-btn"),
+  cancelDayDialogBtn: document.getElementById("cancel-day-dialog"),
   dayScreenTitle: document.getElementById("day-screen-title"),
   tripsScreenTitle: document.getElementById("trips-screen-title"),
   monthFilter: document.getElementById("monthFilter"),
@@ -471,8 +477,9 @@ function upsertDayExtra(formDay) {
   }
 
   state.dayExtras.sort((a, b) => `${b.date}`.localeCompare(`${a.date}`));
-  saveState();
+  if (!saveState()) return false;
   renderAll();
+  return true;
 }
 
 function deleteEntry(id) {
@@ -508,7 +515,10 @@ function renderSelectedDay() {
     els.tripsScreenTitle.textContent = `Fecha activa: ${formatDate(day.date)}`;
   }
   els.selectedDayProfit.textContent = formatMoney(day.profit);
-  els.selectedDayBreakdown.textContent = `Remis ${formatMoney(day.remisNet)} · Uber ${formatMoney(day.uberNet)} · Gastos ${formatMoney(day.expenses)} · Gas ${formatMoney(day.fuel)}`;
+  els.breakdownRemis.textContent = formatMoney(day.remisNet);
+  els.breakdownUber.textContent = formatMoney(day.uberNet);
+  els.breakdownExpenses.textContent = formatMoney(day.expenses);
+  els.breakdownFuel.textContent = formatMoney(day.fuel);
 
   els.tripsBody.innerHTML = "";
   day.entries.forEach((entry) => {
@@ -620,12 +630,13 @@ els.tripForm.addEventListener("submit", (event) => {
 
 els.dayForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  upsertDayExtra({
+  const saved = upsertDayExtra({
     date: selectedDateValue,
     expenses: els.dayExpenses.value,
     fuel: els.dayFuel.value,
     notes: els.dayNotes.value,
   });
+  if (saved) els.dayExpensesDialog.close();
 });
 
 function syncExpenseTypeUi() {
@@ -678,6 +689,15 @@ els.resetTrip.addEventListener("click", resetTripForm);
 
 els.resetDay.addEventListener("click", () => {
   syncDayForm(selectedDateValue);
+});
+
+els.editDayExpensesBtn.addEventListener("click", () => {
+  syncDayForm(selectedDateValue);
+  els.dayExpensesDialog.showModal();
+});
+
+els.cancelDayDialogBtn.addEventListener("click", () => {
+  els.dayExpensesDialog.close();
 });
 
 els.resetExpense.addEventListener("click", resetExpenseForm);
